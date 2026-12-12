@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 610" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#444;stroke-width:1.2;rx:8}
+      .hub{fill:#eef4ff;stroke:#2f5fb3;stroke-width:1.6}
+      .human{fill:#fff4e5;stroke:#c77700;stroke-width:1.6}
+      .auto{fill:#f3f3f3;stroke:#777;stroke-width:1}
+      .stby{fill:#f7f7f7;stroke:#999;stroke-dasharray:5 4}
+      .t{font-weight:bold;font-size:14px}
+      .s{fill:#555;font-size:11.5px}
+      .l{stroke:#555;stroke-width:1.3;fill:none;marker-end:url(#a)}
+      .ld{stroke:#999;stroke-width:1.2;fill:none;stroke-dasharray:5 4;marker-end:url(#a)}
+    </style>
+  </defs>
+
+  <!-- Human -->
+  <rect class="human" x="380" y="16" width="200" height="58" rx="8"/>
+  <text class="t" x="480" y="40" text-anchor="middle">Owner (human)</text>
+  <text class="s" x="480" y="59" text-anchor="middle">5 red lines · one question at a time</text>
+
+  <!-- Controller -->
+  <rect class="box" x="60" y="112" width="250" height="78" rx="8"/>
+  <text class="t" x="185" y="136" text-anchor="middle">Controller (chat side)</text>
+  <text class="s" x="185" y="155" text-anchor="middle">plans · writes cards · sets acceptance</text>
+  <text class="s" x="185" y="172" text-anchor="middle">only voice to the owner</text>
+
+  <!-- Operator -->
+  <rect class="box" x="650" y="112" width="250" height="78" rx="8"/>
+  <text class="t" x="775" y="136" text-anchor="middle">Operator (on control machine)</text>
+  <text class="s" x="775" y="155" text-anchor="middle">ssh · wake sessions · refill work</text>
+  <text class="s" x="775" y="172" text-anchor="middle">never contacts the owner</text>
+
+  <!-- Hub -->
+  <rect class="hub" x="250" y="232" width="460" height="150" rx="10"/>
+  <text class="t" x="480" y="256" text-anchor="middle">Private GitHub "context" repo — single source of truth</text>
+  <text class="s" x="270" y="282">• README (injected layer, written only by dreaming)</text>
+  <text class="s" x="270" y="301">• Task boards (markdown tables) + task cards (full prompts,</text>
+  <text class="s" x="282" y="318">acceptance criteria, execution log)</text>
+  <text class="s" x="270" y="337">• Handoff file · operator inbox · owner queue</text>
+  <text class="s" x="270" y="356">• Decision log (append-only, "rule candidates") · generated board</text>
+  <text class="s" x="270" y="374">• git push = distributed lock; one writer per page</text>
+
+  <!-- Edges human/controller/operator -->
+  <path class="l" d="M380,50 C300,55 230,80 200,110"/>
+  <path class="l" d="M200,112 C230,90 300,70 378,62"/>
+  <path class="l" d="M185,190 L330,230"/>
+  <path class="l" d="M775,190 L630,230"/>
+  <path class="l" d="M630,232 L775,192"/>
+
+  <!-- Automation row -->
+  <rect class="auto" x="30" y="420" width="180" height="104" rx="8"/>
+  <text class="t" x="120" y="442" text-anchor="middle">Scheduled roles</text>
+  <text class="s" x="42" y="462">waker · stuck-answerer</text>
+  <text class="s" x="42" y="479">ledger · patrol · board</text>
+  <text class="s" x="42" y="496">dreaming (daily)</text>
+  <text class="s" x="42" y="513">script first, model on change</text>
+  <path class="l" d="M175,420 L300,384"/>
+
+  <!-- Workers -->
+  <rect class="box" x="250" y="420" width="460" height="104" rx="8"/>
+  <text class="t" x="480" y="442" text-anchor="middle">poll.py on every machine (every 5 min)</text>
+  <text class="s" x="268" y="463">claim "ready" cards matching caps &amp; live load → own clone → run</text>
+  <text class="s" x="268" y="482">claude -p · codex exec · gemini · model/effort by difficulty</text>
+  <text class="s" x="268" y="501">fallback Codex → Gemini → Claude#2 · account rotation · leases</text>
+  <text class="s" x="268" y="518">wrapped by circuit breaker · dangerous-command hook</text>
+  <path class="l" d="M480,420 L480,386"/>
+  <path class="l" d="M500,386 L500,418"/>
+
+  <!-- Machines -->
+  <g font-size="11.5">
+    <rect class="auto" x="250" y="556" width="80" height="36" rx="6"/><text x="290" y="579" text-anchor="middle">controller</text>
+    <rect class="auto" x="345" y="556" width="80" height="36" rx="6"/><text x="385" y="579" text-anchor="middle">linux-a</text>
+    <rect class="auto" x="440" y="556" width="80" height="36" rx="6"/><text x="480" y="579" text-anchor="middle">win-a</text>
+    <rect class="auto" x="535" y="556" width="80" height="36" rx="6"/><text x="575" y="579" text-anchor="middle">nas</text>
+    <rect class="auto" x="630" y="556" width="80" height="36" rx="6"/><text x="670" y="579" text-anchor="middle">laptop</text>
+  </g>
+  <path class="l" d="M480,524 L480,554"/>
+
+  <!-- Standby -->
+  <rect class="stby" x="750" y="420" width="180" height="104" rx="8"/>
+  <text class="t" x="840" y="442" text-anchor="middle">Warm standby</text>
+  <text class="s" x="762" y="462">synced daily, idle, no quota</text>
+  <text class="s" x="762" y="479">heartbeat stale + ssh down</text>
+  <text class="s" x="762" y="496">→ ask owner "switch?"</text>
+  <text class="s" x="762" y="513">takes over only on "switch"</text>
+  <path class="ld" d="M840,420 C860,330 760,300 712,300"/>
+  <path class="ld" d="M915,420 L945,398 L945,45 L584,45"/>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "context_marker": "决策日志.md",
+  "generated_files": {"状态/总看板.md": "看板脚本"},
+  "decision_log": "决策日志.md",
+  "source_tag_regex": "\\[[^\\]]*(?:Claude|GPT|Codex|Gemini|Opus|Sonnet|Haiku|负责人|看板脚本)[^\\]]*\\]|负责人原话"
+}

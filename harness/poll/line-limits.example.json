@@ -1,0 +1,8 @@
+{
+  "_comment": "放在 context 仓库里（路径由 poll 配置的 line_limits_file 指定）。键是 \"仓库名/任务板相对路径\"，值是这块板同时\"进行中\"的卡最多几张；到了上限各机就不领这块板的新卡。没列的板不限。改了推到默认分支，各机下一轮生效。",
+  "in_progress_limits": {
+    "workhub/project-a/任务板.md": 6,
+    "workhub/project-b/任务板.md": 3,
+    "context/ops/任务板.md": 10
+  }
+}

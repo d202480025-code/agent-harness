@@ -1,0 +1,24 @@
+# 凭据扫描规则：用 gitleaks 自带的一百多种规则，再加两类常见但默认规则覆盖不到的。
+# 提交前检查（pre-commit）用这一份；其他需要扫凭据的脚本（例如会话记录清洗）也可以共用，只维护一套。
+title = "agent-harness gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "subscription-url-token"
+description = "带令牌的链接（代理订阅地址等）"
+regex = '''https?://[^\s"'<>]*[?&](?:token|key|sub|password|passwd|secret)=[A-Za-z0-9_\-]{12,}'''
+keywords = ["token=", "key=", "sub=", "password=", "passwd=", "secret="]
+
+[[rules]]
+id = "tailscale-auth-key"
+description = "Tailscale 授权密钥"
+regex = '''tskey-[A-Za-z0-9\-]{10,}'''
+keywords = ["tskey-"]
+
+# 已知误报：Claude 会话记录里的元数据字段，不是凭据
+[[allowlists]]
+description = "Claude 会话元数据"
+regexTarget = "match"
+regexes = ['''turnAttributionKey''']

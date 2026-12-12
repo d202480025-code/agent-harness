@@ -1,0 +1,10 @@
+{
+  "limit": 3,
+  "auto": ["poll", "board-build", "wake"],
+  "daily": ["nightly", "stuck", "patrol", "ledger"],
+  "retry_s": 1800,
+  "hard_s": 86400,
+  "daily_s": 86400,
+  "probe_hosts": ["github.com", "api.anthropic.com"],
+  "jobs": ["poll", "board-build", "wake", "stuck", "ledger", "patrol"]
+}

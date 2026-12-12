@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 模板：install.sh 把 __HOME__、__HERE__ 换成实际路径后装到 ~/Library/LaunchAgents/ -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.example.harness.board-serve</string>
+  <key>ProgramArguments</key><array><string>/usr/bin/python3</string><string>__HERE__/serve.py</string></array>
+  <key>EnvironmentVariables</key><dict>
+    <key>PATH</key><string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>LANG</key><string>zh_CN.UTF-8</string>
+    <key>AGENT_HOME</key><string>__HOME__/agent-harness</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardOutPath</key><string>__HOME__/agent-harness/logs/board/serve.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/agent-harness/logs/board/serve.log</string>
+</dict></plist>

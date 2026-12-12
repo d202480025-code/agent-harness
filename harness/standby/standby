@@ -1,0 +1,28 @@
+#!/bin/bash
+# 温备总开关（在备机上）。
+#   standby on      接班：建 ACTIVE，crontab 里套了 gate 的任务开始跑；发通知
+#   standby off     交回：ACTIVE 挪到 state/ACTIVE.last，任务停；发通知
+#   standby status  看是不是接班中、主控机心跳多久前、上次同步时间
+#   standby sync    同步：配置里 sync_repos 各副本拉到最新（建议每天 cron 一次）
+# 只在负责人本人明确回复「切」「切回」之后运行（人或收消息的机器人代为执行都可以，但必须以本人回复为准）；
+# 演练单项用 mkdir -p drill && touch drill/<任务名>。
+S="${STANDBY_HOME:-$HOME/harness-standby}"; cd "$S" || exit 1
+mkdir -p state logs
+cfg() { python3 -c 'import json,os,sys; c=json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else {}; v=c.get(sys.argv[2], sys.argv[3]); print(" ".join(map(str,v)) if isinstance(v,list) else os.path.expanduser(str(v)))' "$S/config.json" "$@"; }
+BEAT="$(cfg heartbeat_file "$S/state/controller.beat")"
+case "${1:-status}" in
+  on)  date "+%F %T" > ACTIVE; ./notify "备机已接班：温备任务开始跑。交回请回「切回」。"; echo on ;;
+  off) [ -f ACTIVE ] && mv ACTIVE state/ACTIVE.last; ./notify "备机已交回，温备任务停了，主控机接着跑。"; echo off ;;
+  sync)
+    for r in $(cfg sync_repos ""); do
+      git -C "$r" fetch -q origin && git -C "$r" reset -q --hard origin/HEAD || echo "同步失败 $r"
+    done
+    date "+%F %T" > state/last-sync ;;
+  status)
+    b=$(awk '{print $1}' "$BEAT" 2>/dev/null); now=$(date +%s)
+    echo "接班中：$([ -f ACTIVE ] && echo "是，自 $(cat ACTIVE)" || echo 否)"
+    echo "演练中的项：$(ls drill 2>/dev/null | tr '\n' ' ')"
+    echo "主控机心跳：$(( (now-${b:-0})/60 )) 分钟前"
+    echo "上次同步：$(cat state/last-sync 2>/dev/null)" ;;
+  *) echo "用法：standby on|off|status|sync"; exit 2 ;;
+esac

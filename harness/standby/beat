@@ -1,0 +1,6 @@
+#!/bin/bash
+# 心跳（在主控机上，cron/launchd 每分钟一次）：经 ssh 往备机写 "<时间戳> up"。
+# 用法：beat <备机 ssh 别名> [备机上的心跳文件路径，默认 ~/harness-standby/state/controller.beat]
+# 主控机自己挂了、断网了或休眠了，心跳就停，备机的 check 据此开始判断。
+host="${1:?用法：beat <备机 ssh 别名> [心跳文件]}"; f="${2:-~/harness-standby/state/controller.beat}"
+ssh -o BatchMode=yes -o ConnectTimeout=10 "$host" "mkdir -p \$(dirname $f) && echo '$(date +%s) up' > $f"

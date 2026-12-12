@@ -1,0 +1,65 @@
+{
+  "_comment": "poll.py 示例配置（macOS / Linux）。复制到 $AGENT_HOME/config.json 后改成自己的值；以 _ 开头的键会被忽略。各项含义见 harness/poll/README.md。",
+  "machine": "controller",
+  "engines": ["claude", "codex", "gemini"],
+  "default_engine": "codex",
+  "max_parallel": 2,
+
+  "github_owner": "your-org",
+  "repo_url_template": "https://github.com/{owner}/{repo}.git",
+  "scan_repos": ["context", "workhub"],
+  "work_repos": ["context", "workhub"],
+  "context_repo": "context",
+  "timezone": "UTC",
+  "prompt_preamble": "先读 {context} 仓库的 README.md，按其中的规矩开工。",
+  "prompt_extra": "",
+
+  "proxy": null,
+  "no_proxy": "localhost,127.0.0.1",
+  "logdir": "~/agent-harness/logs",
+  "timeout_hours": 3,
+  "git_timeout": 600,
+
+  "only": null,
+  "exclude": [],
+  "priority_boards": ["workhub/project-a/"],
+  "line_limits_file": "line-limits.json",
+  "compute_table": "status/compute.json",
+  "wip_default": 8,
+
+  "caps": {"cpu": 8, "mem_gb": 16, "gpu_mem_gb": 0, "hpc": false},
+  "ondemand_delay_min": 0,
+  "max_load": 0.7,
+  "mem_reserve_gb": 2,
+  "gpu_reserve_gb": 0,
+
+  "codex_accounts": ["~/.codex-account-1", "~/.codex-account-2"],
+  "codex_lock": null,
+  "codex_model": null,
+  "codex_extra_args": [],
+
+  "claude_config_dir": "~/.claude-account-2",
+  "claude_fallback_main": false,
+  "claude_floor_pct": 60,
+  "claude_session_floor_pct": 80,
+  "claude_extra_allowed_tools": ["Bash(ssh linux-a *)"],
+
+  "gemini_accounts": [],
+  "gemini_models": {"light": "gemini-4-hydrogen-high", "default": "gemini-4-neon-high", "carbon": "gemini-4-carbon-high"},
+  "agy_claude_models": {},
+  "gemini_run_commands": false,
+  "gemini_light_only": false,
+  "gemini_floor_pct": 10,
+
+  "proxy_for": {},
+  "proxy_wait_min": 10,
+  "proxy_doc_only": false,
+  "proxy_notes": {"win-a": "那台是 Windows：ssh 进去默认是 PowerShell；后台长作业用 Start-Process -WindowStyle Hidden 起，进程命令行带卡号。"},
+  "proxy_extra_tools": {"win-a": []},
+  "light_doc_machine": null,
+
+  "quota_report": false,
+  "quota_alert_file": "status/quota-alerts.md",
+  "account_label": "account-1",
+  "notify_cmd": null
+}

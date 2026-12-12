@@ -1,0 +1,14 @@
+#!/bin/bash
+# 温备开关壳：gate <任务名> -- <命令...>
+# 只有 $STANDBY_HOME/ACTIVE 存在（接班中），或 $STANDBY_HOME/drill/<任务名> 存在（只演练这一项）时才跑；否则直接退出 0。
+# 备机 crontab 里所有"接班才跑"的任务都套这一层，平时不运行、不调模型、不耗额度。
+S="${STANDBY_HOME:-$HOME/harness-standby}"; name=$1; shift; [ "${1:-}" = "--" ] && shift
+[ -f "$S/ACTIVE" ] || [ -f "$S/drill/$name" ] || exit 0
+mkdir -p "$S/state" "$S/logs"
+# 互斥：上一轮还没跑完就跳过（有 flock 用 flock，没有时用 mkdir 锁）
+if command -v flock >/dev/null; then exec 8>"$S/state/$name.lock"; flock -n 8 || exit 0
+else mkdir "$S/state/$name.lock".d 2>/dev/null || exit 0; trap 'rmdir "$S/state/$name.lock".d' EXIT; fi
+echo "== $(date "+%F %T") $name 开始" >> "$S/logs/$name.log"
+"$@" >> "$S/logs/$name.log" 2>&1; rc=$?
+echo "== $(date "+%F %T") $name 结束 rc=$rc" >> "$S/logs/$name.log"
+exit $rc

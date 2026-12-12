@@ -1,0 +1,39 @@
+#!/bin/bash
+# 断线判断（备机 cron 每 5 分钟）。纯脚本，不调模型、不耗额度。
+# 判定主控机挂了 = 心跳文件超过 heartbeat_timeout_min 没更新，而且 probe_hosts 里每一条 ssh 通道都进不去。
+#   → 通知负责人一次「回『切』就接班」；同一次断线之后每 ask_interval_hours 提醒一次。绝不自动切。
+# 接班中且主控机心跳恢复满 recover_min → 通知一次「回『切回』」。
+S="${STANDBY_HOME:-$HOME/harness-standby}"; cd "$S" || exit 1
+mkdir -p state logs
+# 互斥：上一轮还没跑完就跳过（有 flock 用 flock，没有时用 mkdir 锁）
+if command -v flock >/dev/null; then exec 7>state/check.lock; flock -n 7 || exit 0
+else mkdir state/check.lock.d 2>/dev/null || exit 0; trap 'rmdir state/check.lock.d' EXIT; fi
+cfg() { python3 -c 'import json,os,sys; c=json.load(open(sys.argv[1])) if os.path.exists(sys.argv[1]) else {}; v=c.get(sys.argv[2], sys.argv[3]); print(" ".join(map(str,v)) if isinstance(v,list) else os.path.expanduser(str(v)))' "$S/config.json" "$@"; }
+BEAT="$(cfg heartbeat_file "$S/state/controller.beat")"
+TIMEOUT=$(( $(cfg heartbeat_timeout_min 30) * 60 ))
+ASK_EVERY=$(( $(cfg ask_interval_hours 6) * 3600 ))
+RECOVER=$(( $(cfg recover_min 10) * 60 ))
+PROBES="$(cfg probe_hosts "")"
+log(){ echo "$(date "+%F %T") $*" >> logs/check.log; }
+now=$(date +%s); b=$(awk '{print $1}' "$BEAT" 2>/dev/null); age=$(( now-${b:-0} ))
+if [ $age -gt $TIMEOUT ]; then
+  for h in $PROBES; do
+    timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=20 "$h" true >/dev/null 2>&1 && { log "心跳 $((age/60)) 分钟没更新，但 $h 能进，不算挂"; exit 0; }
+  done
+  [ -f ACTIVE ] && exit 0
+  last=$(cat state/asked 2>/dev/null || echo 0)
+  if [ $(( now-last )) -gt $ASK_EVERY ]; then
+    ./notify "主控机已经 $((age/60)) 分钟没心跳，所有远程通道都进不去。回「切」就让备机接班；想先修就看应急预案。" && echo $now > state/asked
+    log "通知负责人：切不切（心跳 $((age/60)) 分钟）"
+  fi
+else
+  rm -f state/asked
+  if [ -f ACTIVE ] && [ $age -lt 300 ]; then
+    up=$(cat state/up-since 2>/dev/null || { echo $now > state/up-since; echo $now; })
+    if [ $(( now-up )) -ge $RECOVER ] && [ ! -f state/asked-back ]; then
+      ./notify "主控机心跳已恢复 $((RECOVER/60)) 分钟。回「切回」就把活交回主控机。" && touch state/asked-back; log "通知负责人：切回"
+    fi
+  else
+    rm -f state/up-since state/asked-back
+  fi
+fi

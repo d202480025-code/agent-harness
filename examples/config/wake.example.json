@@ -1,0 +1,25 @@
+{
+  "github_owner": "your-org",
+  "remote": "https://github.com/{owner}/{repo}.git",
+  "model": "sonnet",
+  "context_repo": "context",
+  "handoff_file": "状态/主控交接.md",
+  "inbox_section": "给本机",
+  "escalate_section": "给主控",
+  "inbox_window": "coordinator",
+  "windows": {
+    "coordinator": {"name": "总控", "keys": ["总控", "coordinator"]},
+    "devices": {"name": "设备窗口", "keys": ["设备窗口"]},
+    "project-a": {"name": "project-a 决策", "keys": ["project-a 窗口", "project-a 决策"]}
+  },
+  "boards": [
+    {"repo": "context", "path": "设备/任务板.md"},
+    {"repo": "workhub", "path": "project-a/任务板.md", "owner": "project-a"}
+  ],
+  "skip_pattern": "暂停|卡住|等负责人|搁置",
+  "max_wakes": 2,
+  "retry_s": 3600,
+  "age_s": 3600,
+  "busy_wait_s": 1800,
+  "pause_file": "PAUSE"
+}

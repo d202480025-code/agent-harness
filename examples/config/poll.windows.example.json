@@ -1,0 +1,34 @@
+{
+  "_comment": "poll.py 示例配置（Windows）。复制到 %USERPROFILE%\\agent-harness\\poll-config.json（windows/poll.ps1 会设 AGENT_CONFIG=poll-config.json）。各项含义见 harness/poll/README.md。",
+  "machine": "win-a",
+  "engines": ["codex"],
+  "default_engine": "codex",
+  "max_parallel": 1,
+
+  "github_owner": "your-org",
+  "scan_repos": ["context", "workhub"],
+  "context_repo": "context",
+  "timezone": "UTC",
+  "timeout_hours": 3,
+
+  "git_exe": "C:\\Program Files\\Git\\cmd\\git.exe",
+  "codex_exe": null,
+  "clone_reference": true,
+  "git_author": {"name": "win-a poll", "email": "agent@localhost"},
+  "codex_safe_dirs": true,
+  "prompt_extra": "本机是 Windows：git 在 C:\\Program Files\\Git\\cmd\\git.exe；文件一律 UTF-8 读写。",
+
+  "quota_report": true,
+  "account_label": "account-1",
+
+  "win_priority": "idle",
+  "reserve_cores": 4,
+  "gpu_reserve_gb": 4,
+  "gpu_total_gb": 16,
+  "gpu_name": "GPU",
+  "owner_policy": {"cpu_pct": 30, "gpu_pct": 40},
+  "owner_heavy_procs": ["obs64", "Premiere", "Resolve", "blender"],
+  "yield_if_user_active_min": null,
+  "report_user_idle": false,
+  "caps": {"cpu": 16, "mem_gb": 32, "gpu_mem_gb": 16, "hpc": false}
+}

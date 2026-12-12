@@ -1,0 +1,21 @@
+{
+  "github_owner": "your-org",
+  "repos": ["context", "workhub"],
+  "context_repo": "context",
+  "home": "~/agent-harness/board",
+  "timezone": "UTC",
+  "owner_label": "负责人",
+  "title": "看板",
+  "summary_path": "状态/总看板.md",
+  "sources_path": "状态/看板来源.md",
+  "waiting_path": "状态/待负责人.md",
+  "readme_path": "README.md",
+  "git_name": "看板脚本",
+  "git_email": "board@localhost",
+  "dispatch_by_owner": {},
+  "highlight": {"repo": "workhub", "path": "project-a/状态.md", "section": "当前结论", "label": "project-a 当前结论"},
+  "site_url": null,
+  "html": true,
+  "bind": "127.0.0.1",
+  "port": 8787
+}

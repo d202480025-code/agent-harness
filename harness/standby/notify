@@ -1,0 +1,25 @@
+#!/bin/bash
+# 通用通知适配器：notify [正文]，标题固定为「温备主控」；不给正文时从 stdin 读。
+# 演练时（$STANDBY_HOME/drill/ 下有文件）正文前加「【演练，不用管】」。
+# 按顺序选通道（都从环境变量读，脚本里不留任何 ID 或地址）：
+#   HARNESS_NOTIFY_CMD      一条命令，标题作第 1 个参数，正文走 stdin（接 IM 机器人、邮件、ntfy 等都行）
+#   HARNESS_NOTIFY_WEBHOOK  一个 URL，POST JSON {"title": ..., "text": ...}
+#   都没设：打印到 stderr，退出码 0（不让通知失败拖垮主流程）
+S="${STANDBY_HOME:-$HOME/harness-standby}"
+[ -f "$S/notify.env" ] && . "$S/notify.env"
+title="温备主控"
+if [ $# -ge 1 ]; then body="$1"; else body="$(cat)"; fi
+[ -n "$(ls "$S/drill" 2>/dev/null)" ] && body="【演练，不用管】$body"
+if [ -n "${HARNESS_NOTIFY_CMD:-}" ]; then
+  printf '%s\n' "$body" | bash -c "$HARNESS_NOTIFY_CMD \"\$@\"" _ "$title"
+elif [ -n "${HARNESS_NOTIFY_WEBHOOK:-}" ]; then
+  python3 - "$title" "$body" <<'PY'
+import json, os, sys, urllib.request
+req = urllib.request.Request(os.environ["HARNESS_NOTIFY_WEBHOOK"],
+                             json.dumps({"title": sys.argv[1], "text": sys.argv[2]}, ensure_ascii=False).encode(),
+                             {"Content-Type": "application/json; charset=utf-8"})
+urllib.request.urlopen(req, timeout=20).read()
+PY
+else
+  printf '[notify] %s: %s\n' "$title" "$body" >&2
+fi

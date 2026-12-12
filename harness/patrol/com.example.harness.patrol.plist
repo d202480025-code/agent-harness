@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 模板：install.sh 把 __HOME__、__HERE__ 换成实际路径。默认每小时第 15 分钟跑一次；只想夜里跑就改成多个 StartCalendarInterval。 -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.example.harness.patrol</string>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>__HERE__/patrol.sh</string></array>
+  <key>EnvironmentVariables</key><dict>
+    <key>PATH</key><string>__HOME__/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>LANG</key><string>zh_CN.UTF-8</string>
+    <key>AGENT_HOME</key><string>__HOME__/agent-harness</string>
+  </dict>
+  <key>StartCalendarInterval</key><dict><key>Minute</key><integer>15</integer></dict>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>__HOME__/agent-harness/logs/patrol/launchd.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/agent-harness/logs/patrol/launchd.log</string>
+</dict></plist>

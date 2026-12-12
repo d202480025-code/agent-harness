@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 模板：install_mac.sh 把 __HOME__ / __POLL__ / __AGENT_HOME__ 换成实际路径后装到 ~/Library/LaunchAgents/ -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.example.harness.poll</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/python3</string>
+    <string>__POLL__</string>
+  </array>
+  <key>EnvironmentVariables</key><dict>
+    <key>AGENT_HOME</key><string>__AGENT_HOME__</string>
+    <key>PATH</key><string>__HOME__/.local/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>LANG</key><string>en_US.UTF-8</string>
+  </dict>
+  <key>StartInterval</key><integer>300</integer>
+  <key>RunAtLoad</key><true/>
+  <key>ProcessType</key><string>Background</string>
+  <key>StandardOutPath</key><string>__HOME__/Library/Logs/agent-harness/launchd.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Logs/agent-harness/launchd.log</string>
+</dict></plist>

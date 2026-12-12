@@ -1,0 +1,23 @@
+{
+  "github_owner": "your-org",
+  "remote": "https://github.com/{owner}/{repo}.git",
+  "repos": ["context", "workhub"],
+  "context_repo": "context",
+  "rules_hint": "context 仓库 README.md 里的总规矩和授权范围",
+  "owner_todo_file": "状态/待负责人.md",
+  "owner_todo_section": "待负责人",
+  "owner_todo_max": 3,
+  "discuss_routes": [
+    {"match": "project-a", "target": "workhub 仓库 `project-a/状态.md` 的「待讨论」，由 project-a 决策窗口定"}
+  ],
+  "discuss_default": "对应项目状态文件的「待讨论」",
+  "ssh_readonly_hosts": ["linux-a", "win-a"],
+  "model": "opus",
+  "effort": "high",
+  "timeout_s": 3600,
+  "max_fails": 3,
+  "keep_work_days": 3,
+  "timezone": "UTC",
+  "commit_trailer": "Co-Authored-By: Claude <noreply@anthropic.com>",
+  "quota_fallback_default_account": true
+}

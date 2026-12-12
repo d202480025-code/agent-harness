@@ -1,0 +1,30 @@
+{
+  "github_owner": "your-org",
+  "remote": "https://github.com/{owner}/{repo}.git",
+  "context_repo": "context",
+  "files": {
+    "decision_log": "决策日志.md",
+    "arrangements": "当前有效安排.md",
+    "owner_todo": "状态/待负责人.md",
+    "memo": "事务/备忘.md"
+  },
+  "out_dir": "ledger/records",
+  "mode": "shadow",
+  "start_from": null,
+  "lookback_days": 3,
+  "timezone": "UTC",
+  "cool_s": 600,
+  "batch": 30,
+  "max_calls": 3,
+  "model": "opus",
+  "sessions_glob": "~/.claude/projects/*/*.jsonl",
+  "sessions_exclude": ["relay-bridge"],
+  "desktop_entrypoint": "claude-desktop",
+  "chat_db": null,
+  "cleaner": null,
+  "projects_hint": "project-a、设备、harness",
+  "source_label": "记账员",
+  "commit_trailer": "",
+  "replace_window_h": 2,
+  "self_check_min_non_human": 20
+}

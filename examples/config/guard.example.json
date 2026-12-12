@@ -1,0 +1,4 @@
+{
+  "allow_once_file": "~/.claude/allow-once",
+  "shared_repos": ["context", "workhub"]
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 模板：install.sh 把 __HOME__、__AGENT_HOME__ 换成实际路径后装到 ~/Library/LaunchAgents/ -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.example.harness.wake</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/bin/python3</string>
+		<string>__AGENT_HOME__/bin/wake.py</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>__HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+		<key>AGENT_HOME</key>
+		<string>__AGENT_HOME__</string>
+	</dict>
+	<key>StartInterval</key>
+	<integer>600</integer>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>__AGENT_HOME__/logs/wake.out.log</string>
+	<key>StandardErrorPath</key>
+	<string>__AGENT_HOME__/logs/wake.out.log</string>
+</dict>
+</plist>

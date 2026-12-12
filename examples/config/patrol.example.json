@@ -1,0 +1,31 @@
+{
+  "github_owner": "your-org",
+  "repos": ["context", "workhub"],
+  "context_repo": "context",
+  "timezone": "UTC",
+  "owner_label": "负责人",
+  "report_path": "状态/巡检.md",
+  "summary_hour": "07",
+  "model": "opus",
+  "effort": "medium",
+  "fallback_default_account": true,
+  "job_prefix": "com.example.harness.",
+  "self_job": "com.example.harness.patrol",
+  "systemd_unit_glob": "harness-*",
+  "breaker_dir": "~/agent-harness/state/breaker",
+  "poll_stale_min": 20,
+  "overdue_hours": 4,
+  "background_overdue_hours": 24,
+  "stuck_claim_hours": 1,
+  "tail_hours": 1,
+  "sources_path": "状态/看板来源.md",
+  "decision_log": "决策日志.md",
+  "arrangements_file": null,
+  "tail_boards": ["workhub:project-a/任务板.md"],
+  "machines": [
+    {"name": "controller", "host": null, "os": "linux", "base": "~/agent-harness", "author_pattern": "controller"},
+    {"name": "standby", "host": "standby", "os": "linux", "base": "~/agent-harness", "author_pattern": "standby"},
+    {"name": "linux-a", "host": "linux-a", "os": "linux", "base": "~/agent-harness", "author_pattern": "linux-a"},
+    {"name": "win-a", "host": "win-a", "os": "windows", "base": "$env:USERPROFILE\\agent-harness", "task": "agent-harness-poll", "author_pattern": "win-a"}
+  ]
+}

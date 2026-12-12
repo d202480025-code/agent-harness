@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""提交前检查（全局 git pre-commit 钩子）。
+
+拦三类问题：
+  1. 新增内容里像凭据的东西（令牌、私钥、带 token 的订阅地址等）——所有仓库都查。
+     装了 gitleaks 就用它（规则在同目录 gitleaks.toml），没装时退回下面的内置正则。
+  2. 手改生成文件（配置 generated_files，例如总看板只允许"看板脚本"作者提交）——只在有 context_marker 文件的仓库里查。
+  3. 决策日志新增条目没有来源标记（例如 [Claude Opus 记录]、[GPT Codex 实测]、负责人原话）——同上。
+
+本人绕过：git commit --no-verify，或 AGENT_SKIP_CHECK=1 git commit …
+测试：AGENT_CHECK_RANGE=<提交范围> 查某段历史而不是暂存区。
+配置：同目录 precommit.json（可选，格式见 examples/config/precommit.example.json）。
+装法见同目录 install.sh（全局 core.hooksPath；检查通过后会接着跑仓库自己的 .git/hooks/pre-commit）。
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+
+
+def sh(*a):
+    return subprocess.run(a, capture_output=True, text=True, errors="replace").stdout
+
+
+if os.environ.get("AGENT_SKIP_CHECK") == "1":
+    sys.exit(0)
+
+try:
+    CFG = json.load(open(os.path.join(HERE, "precommit.json"), encoding="utf-8"))
+except (OSError, ValueError):
+    CFG = {}
+MARKER = CFG.get("context_marker", "决策日志.md")
+GENERATED = CFG.get("generated_files", {"状态/总看板.md": "看板脚本"})
+DLOG = CFG.get("decision_log", "决策日志.md")
+TAG = re.compile(CFG.get("source_tag_regex",
+                         r"\[[^\]]*(?:Claude|GPT|Codex|Gemini|Opus|Sonnet|Haiku|Fable|DeepSeek|Kimi|Qwen|负责人|看板脚本)[^\]]*\]"
+                         r"|负责人原话|原话[\"“「]"))
+
+problems = []
+RANGE = os.environ.get("AGENT_CHECK_RANGE")
+DA = [RANGE] if RANGE else ["--cached"]
+SECRET = [
+    (r"gh[pousr]_[A-Za-z0-9]{30,}", "GitHub 令牌"),
+    (r"github_pat_[A-Za-z0-9_]{40,}", "GitHub 细粒度令牌"),
+    (r"(?<![A-Za-z0-9])sk-(?:ant-|proj-)?(?=[A-Za-z0-9_\-]*\d)[A-Za-z0-9_\-]{24,}", "API 密钥（sk-）"),
+    (r"AKIA[0-9A-Z]{16}", "AWS 密钥"),
+    (r"AIza[0-9A-Za-z_\-]{35}", "Google API 密钥"),
+    (r"xox[abpr]-[A-Za-z0-9\-]{10,}", "Slack 令牌"),
+    (r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "私钥"),
+    (r"AGE-SECRET-KEY-1[0-9A-Z]{20,}", "age 私钥"),
+    (r"tskey-[A-Za-z0-9\-]{10,}", "Tailscale 授权密钥"),
+    (r"https?://[^\s\"'<>]*[?&](?:token|key|sub|password|passwd|secret)=[A-Za-z0-9_\-]{12,}", "带令牌的链接（订阅地址？）"),
+    (r"(?i)(?:password|passwd|secret|api_?key|access_?token)\s*[:=]\s*[\"'][^\"'\s]{8,}[\"']", "写死的口令/密钥"),
+]
+
+# 1. 凭据：优先用 gitleaks（自带一百多种规则），没装时退回上面的正则
+GL = shutil.which("gitleaks") or os.path.expanduser("~/.local/bin/gitleaks")
+GLCONF = os.path.join(HERE, "gitleaks.toml")
+if os.path.isfile(GL) and os.access(GL, os.X_OK):
+    fd, rep = tempfile.mkstemp(suffix=".json")
+    os.close(fd)
+    cmd = [GL, "git", "--no-banner", "--redact", "-f", "json", "-r", rep, "--exit-code", "0"]
+    cmd += ["--log-opts", RANGE] if RANGE else ["--pre-commit", "--staged"]
+    if os.path.isfile(GLCONF):
+        cmd += ["-c", GLCONF]
+    subprocess.run(cmd + ["."], capture_output=True)
+    try:
+        for x in json.load(open(rep)):
+            problems.append(f"{x.get('File')} 第 {x.get('StartLine')} 行：疑似凭据（gitleaks {x.get('RuleID')}）")
+    except Exception as e:
+        problems.append(f"gitleaks 没跑成（{e}），请检查后再提交")
+    finally:
+        try:
+            os.remove(rep)
+        except OSError:
+            pass
+else:
+    diff = sh("git", "-c", "core.quotepath=off", "diff", *DA, "-U0", "--no-color", "--diff-filter=ACMR")
+    cur = None
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            cur = line[6:] if line.startswith("+++ b/") else None
+            continue
+        if cur and line.startswith("+") and not line.startswith("+++"):
+            for pat, name in SECRET:
+                if re.search(pat, line):
+                    problems.append(f"{cur}：疑似{name}")
+                    break
+
+top = sh("git", "rev-parse", "--show-toplevel").strip()
+staged = sh("git", "-c", "core.quotepath=off", "diff", *DA, "--name-only").splitlines()
+is_context = bool(MARKER) and os.path.exists(os.path.join(top, MARKER))
+
+# 2. 生成文件只允许指定作者提交
+if is_context:
+    author = sh("git", "log", "-1", "--format=%an", RANGE.split("..")[-1]) if RANGE else sh("git", "var", "GIT_AUTHOR_IDENT")
+    for path, allowed in GENERATED.items():
+        if path in staged and allowed not in author:
+            problems.append(f"{path} 由脚本生成，不要手改（改它的来源文件，生成脚本下一轮会重新生成）")
+
+# 3. 决策日志来源标记
+if is_context and DLOG in staged:
+    d = sh("git", "diff", *DA, "-U0", "--no-color", "--", DLOG)
+    groups, g = [], []
+    for line in d.splitlines():
+        if line.startswith("@@"):
+            if g:
+                groups.append(g)
+            g = []
+        elif line.startswith("+") and not line.startswith("+++"):
+            g.append(line[1:])
+    if g:
+        groups.append(g)
+    for g in groups:
+        text = [l for l in g if l.strip()]
+        if not text:
+            continue
+        entries, e = [], []
+        if any(l.startswith("#") for l in text):
+            # 有新标题：按 "## " 标题切条目，每条要有标记
+            for l in text:
+                if l.startswith("## ") and e:
+                    entries.append(e)
+                    e = []
+                e.append(l)
+        else:
+            # 往已有条目里补的行：每个顶层条目（"- " 开头或普通段落）要有标记
+            for l in text:
+                if not l.startswith((" ", "\t")) and e:
+                    entries.append(e)
+                    e = []
+                e.append(l)
+        entries.append(e)
+        for e in entries:
+            if not TAG.search("\n".join(e)):
+                problems.append(f"{DLOG} 新增条目缺来源标记：" + e[0][:60])
+
+if problems:
+    sys.stderr.write("\n提交前检查没通过：\n" + "\n".join("  - " + p for p in problems) +
+                     "\n确认没问题要强行提交：git commit --no-verify\n\n")
+    sys.exit(1)
+
+# 接着跑仓库自己的 pre-commit（全局 hooksPath 会盖住它）
+gd = sh("git", "rev-parse", "--git-dir").strip()
+own = os.path.join(gd, "hooks", "pre-commit")
+if os.path.isfile(own) and os.access(own, os.X_OK):
+    sys.exit(subprocess.run([own]).returncode)

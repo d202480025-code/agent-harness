@@ -1,0 +1,8 @@
+{
+  "heartbeat_file": "~/harness-standby/state/controller.beat",
+  "heartbeat_timeout_min": 30,
+  "probe_hosts": ["controller", "controller-alt"],
+  "ask_interval_hours": 6,
+  "recover_min": 10,
+  "sync_repos": ["~/harness-standby/repos/context", "~/harness-standby/repos/workhub"]
+}

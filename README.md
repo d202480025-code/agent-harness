@@ -60,4 +60,4 @@ This is the sanitized core of a system that has run daily for one person across 
 
 ## License
 
-TBD.
+[MIT](LICENSE).
